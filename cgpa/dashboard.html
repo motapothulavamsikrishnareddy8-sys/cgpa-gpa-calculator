@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CGPA & Grade Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>GradePro</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="menu-link active" data-section="dashboard-section"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+                <li><a href="#calculator" class="menu-link" data-section="calculator-section"><i class="fa-solid fa-calculator"></i> Calculator</a></li>
+                <li><a href="#history" class="menu-link" data-section="history-section"><i class="fa-solid fa-clock-rotate-left"></i> Previous Results</a></li>
+                <li><a href="#grading-scale" class="menu-link" data-section="grading-scale-section"><i class="fa-solid fa-table"></i> Grading Scale</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="toggle-sidebar"><i class="fa-solid fa-bars"></i></div>
+                <div class="user-profile-widget">
+                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                    <span id="navUsername">Student</span>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- 1. Dashboard Section -->
+                <section id="dashboard-section" class="content-section active">
+                    <div class="welcome-banner">
+                        <div class="welcome-text">
+                            <h2>Welcome back, <span id="welcomeName">Student</span>! 👋</h2>
+                            <p>Here is an overview of your academic standing and latest calculated results.</p>
+                        </div>
+                        <button class="btn-primary" onclick="switchSection('calculator-section')"><i class="fa-solid fa-plus"></i> New Calculation</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue"><i class="fa-solid fa-book"></i></div>
+                            <div class="stat-info">
+                                <h3>Total Subjects</h3>
+                                <p id="statSubjects">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-purple"><i class="fa-solid fa-percent"></i></div>
+                            <div class="stat-info">
+                                <h3>Overall Percentage</h3>
+                                <p id="statPercentage">0.00%</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-indigo"><i class="fa-solid fa-award"></i></div>
+                            <div class="stat-info">
+                                <h3>Overall CGPA</h3>
+                                <p id="statCGPA">0.00</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon bg-teal"><i class="fa-solid fa-star"></i></div>
+                            <div class="stat-info">
+                                <h3>Academic Standing</h3>
+                                <p id="statPerformance" class="status-badge">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity-card">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Latest Result Summary</h3>
+                        <div id="latestResultSummary" class="empty-state">
+                            <p>No calculations performed yet. Go to the Calculator tab to evaluate your grades.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Calculator Section -->
+                <section id="calculator-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Subject Marks & CGPA Calculator</h2>
+                        <p>Enter subject marks (0–100) to compute grades, percentages, and CGPA on a 10-point scale.</p>
+                    </div>
+
+                    <form id="calcForm" class="calc-form">
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="studentName"><i class="fa-solid fa-user-graduate"></i> Student Name</label>
+                                <input type="text" id="studentName" placeholder="Enter student name" required>
+                            </div>
+                        </div>
+
+                        <div class="subjects-container-header">
+                            <h3>Subjects & Marks</h3>
+                            <button type="button" id="addSubjectBtn" class="btn-secondary"><i class="fa-solid fa-plus"></i> Add Subject</button>
+                        </div>
+
+                        <div id="subjectsList" class="subjects-list">
+                            <!-- Dynamic Subject Rows injected via JavaScript -->
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary btn-lg"><i class="fa-solid fa-calculator"></i> Calculate Result</button>
+                            <button type="reset" id="resetCalcBtn" class="btn-outline"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+                        </div>
+                    </form>
+
+                    <!-- Result Display Area -->
+                    <div id="resultCardContainer" class="result-card-container hidden">
+                        <div class="result-header">
+                            <h3><i class="fa-solid fa-square-poll-vertical"></i> Calculation Result Report</h3>
+                            <button class="btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Result</button>
+                        </div>
+
+                        <div class="result-summary-cards">
+                            <div class="res-card">
+                                <span>Student Name</span>
+                                <h4 id="resName">-</h4>
+                            </div>
+                            <div class="res-card">
+                                <span>Total Marks</span>
+                                <h4 id="resTotalMarks">-</h4>
+                            </div>
+                            <div class="res-card">
+                                <span>Percentage</span>
+                                <h4 id="resPercentage">-</h4>
+                            </div>
+                            <div class="res-card highlight">
+                                <span>CGPA (10-Scale)</span>
+                                <h4 id="resCGPA">-</h4>
+                            </div>
+                            <div class="res-card">
+                                <span>Performance</span>
+                                <h4 id="resPerformance">-</h4>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="result-table">
+                                <thead>
+                                    <tr>
+                                        <th>Subject Name</th>
+                                        <th>Marks Obtained</th>
+                                        <th>Max Marks</th>
+                                        <th>Grade</th>
+                                        <th>Grade Points</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Previous History Section -->
+                <section id="history-section" class="content-section">
+                    <div class="section-header flex-header">
+                        <div>
+                            <h2>Calculation History</h2>
+                            <p>All previously saved calculations stored locally in your browser.</p>
+                        </div>
+                        <button id="clearHistoryBtn" class="btn-danger"><i class="fa-solid fa-trash"></i> Clear History</button>
+                    </div>
+
+                    <div id="historyContainer" class="history-container">
+                        <!-- Populated via JS -->
+                    </div>
+                </section>
+
+                <!-- 4. Grading Scale Reference Section -->
+                <section id="grading-scale-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Grading Scale & Performance Criteria</h2>
+                        <p>Illustrative standard grading scale and performance categorization.</p>
+                    </div>
+
+                    <div class="scales-grid">
+                        <div class="scale-box">
+                            <h3>Grading Scale Table</h3>
+                            <table class="standard-table">
+                               <thead>
+                                   <tr><th>Marks Range</th><th>Grade</th><th>Grade Points</th></tr>
+                               </thead>
+                               <tbody>
+                                   <tr><td>90 – 100</td><td><span class="badge-grade o">O</span></td><td>10</td></tr>
+                                   <tr><td>80 – 89</td><td><span class="badge-grade ap">A+</span></td><td>9</td></tr>
+                                   <tr><td>70 – 79</td><td><span class="badge-grade a">A</span></td><td>8</td></tr>
+                                   <tr><td>60 – 69</td><td><span class="badge-grade bp">B+</span></td><td>7</td></tr>
+                                   <tr><td>50 – 59</td><td><span class="badge-grade b">B</span></td><td>6</td></tr>
+                                   <tr><td>40 – 49</td><td><span class="badge-grade c">C</span></td><td>5</td></tr>
+                                   <tr><td>Below 40</td><td><span class="badge-grade f">F</span></td><td>0</td></tr>
+                               </tbody>
+                            </table>
+                        </div>
+
+                        <div class="scale-box">
+                            <h3>Academic Performance Criteria</h3>
+                            <table class="standard-table">
+                               <thead>
+                                   <tr><th>GPA Range</th><th>Performance Status</th></tr>
+                               </thead>
+                               <tbody>
+                                   <tr><td>9.0 – 10.0</td><td><span class="status-badge outstanding">Outstanding</span></td></tr>
+                                   <tr><td>8.0 – 8.99</td><td><span class="status-badge excellent">Excellent</span></td></tr>
+                                   <tr><td>7.0 – 7.99</td><td><span class="status-badge very-good">Very Good</span></td></tr>
+                                   <tr><td>6.0 – 6.99</td><td><span class="status-badge good">Good</span></td></tr>
+                                   <tr><td>5.0 – 5.99</td><td><span class="status-badge average">Average</span></td></tr>
+                                   <tr><td>Below 5.0</td><td><span class="status-badge needs-improvement">Needs Improvement</span></td></tr>
+                               </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
